@@ -1,0 +1,14 @@
+# ChatTheme 主题包配置(格式说明见上级目录 README.md)
+name=云朵奶油(示例)
+bg=bg.png
+bubble_left=bubble_left.png
+bubble_right=bubble_right.png
+# 拉伸区(源图像素 l,t,r,b):此区可拉伸,区外四角固定
+stretch_left=64,40,96,60
+stretch_right=64,40,96,60
+# 气泡内容内边距(dp,l,t,r,b):文字到气泡边的距离
+pad_left=14,9,14,9
+pad_right=14,9,14,9
+# 字色(#RRGGBB 或 #AARRGGBB;留空 = 保持微信原色)
+text_left=#3A3238
+text_right=#22331F

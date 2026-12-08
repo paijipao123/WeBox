@@ -2889,6 +2889,18 @@ setCheckedChange(view, method) { view.setOnCheckedChangeListener(__webox.checked
 setItemClick(view, method) { view.setOnItemClickListener(__webox.itemClickListener(method)); }
 setItemLongClick(view, method) { view.setOnItemLongClickListener(__webox.itemLongClickListener(method)); }
 setScrollChange(view, method) { view.setOnScrollListener(__webox.scrollChangeListener(method)); }
+prepareChatTheme(themeDir) { return __webox.prepareChatTheme(themeDir); }
+isChatThemeReady() { return __webox.isChatThemeReady(); }
+getChatThemeName() { return __webox.getChatThemeName(); }
+getChatThemeCacheHit() { return __webox.getChatThemeCacheHit(); }
+clearChatThemeCache() { return __webox.clearChatThemeCache(); }
+findChatBubbleView(itemView, bean) { return __webox.findChatBubbleView(itemView, bean); }
+findChatBubbleTextView(itemView, bean) { return __webox.findChatBubbleTextView(itemView, bean); }
+getChatItemSide(bean) { return __webox.getChatItemSide(bean); }
+getChatItemKind(bean) { return __webox.getChatItemKind(bean); }
+applyChatBubbleTheme(itemView, bean) { return __webox.applyChatBubbleTheme(itemView, bean); }
+applyChatBackgroundTheme(itemView) { return __webox.applyChatBackgroundTheme(itemView); }
+getChatThemeTextColor(isSelf) { return __webox.getChatThemeTextColor(isSelf); }
 """.trimIndent()
 }
 

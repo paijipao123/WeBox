@@ -739,6 +739,26 @@ void buildPage(android.view.ViewGroup container) {
 `buildSettingsView(ctx)`,`openSettings()` 与 `onCreatePage()`
 共用同一套控件,小面板底部有「整页界面 →」按钮演示跳转。
 
+### 聊天美化(第十六批,气泡主题)
+
+在 `onBindChatItem(view, bean)` 回调里用,纯本地视图美化(对方不可见):
+
+| API | 说明 |
+|---|---|
+| `prepareChatTheme(themeDir)` | 加载主题包(相对插件目录)。首次解析+成品落盘缓存,之后命中直接用;成功返 true |
+| `isChatThemeReady()` / `getChatThemeName()` | 主题是否就绪 / 主题名 |
+| `getChatThemeCacheHit()` | 最近一次 prepare 是否命中磁盘缓存(诊断) |
+| `clearChatThemeCache()` | 清本插件主题缓存并卸下当前主题 |
+| `findChatBubbleView(view, bean)` | 定位气泡背景 View(文本/语音上溯文字 View 的带背景祖先;图片取最大非头像图),找不到返 null |
+| `findChatBubbleTextView(view, bean)` | 定位气泡文字 TextView |
+| `getChatItemSide(bean)` | `"self"` 自己 / `"peer"` 对方 / `""` |
+| `getChatItemKind(bean)` | `text`/`image`/`voice`/`video`/`emoji`/`other`/`""` |
+| `applyChatBubbleTheme(view, bean)` | 一键上气泡:九宫格背景 + 主题字色 + 内边距(原始 padding 由宿主 tag 保存,重绑定不叠加) |
+| `applyChatBackgroundTheme(view)` | 从条目上溯到聊天列表设主题背景图(同列表只设一次) |
+| `getChatThemeTextColor(isSelf)` | 当前主题某侧字色,0 = 没配 |
+
+主题包格式(文件夹 + `theme.prop`)与示例见 `plugins/ChatTheme/README.md`。内置演示插件:`plugins/ChatTheme`。
+
 ## 5. 数据 Bean
 
 `MsgInfoBean`(消息:talker、content、type、msgId、createTime 毫秒…)

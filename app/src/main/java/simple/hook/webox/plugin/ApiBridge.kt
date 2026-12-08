@@ -47,6 +47,7 @@ import simple.hook.webox.core.WeChatEventExt
 import simple.hook.webox.core.WeChatMsgCombo
 import simple.hook.webox.core.WeChatMsgParse
 import simple.hook.webox.core.WeChatSnsCombo
+import simple.hook.webox.core.WeChatChatTheme
 import simple.hook.webox.core.WeChatUiBuild
 import simple.hook.webox.core.WeChatUiTools
 import simple.hook.webox.core.WeChatUiExt
@@ -6420,6 +6421,8 @@ class ApiBridge(
         runCatching {
             watchRegistry.keys.toList().forEach { unwatchPluginDir(it) }
         }
+        // 第十六批:聊天美化的解码位图内存缓存一并释放(磁盘成品保留)
+        runCatching { WeChatChatTheme.clearMemory() }
     }
 
     /** 把插件方法投递到主线程执行一次。 */
@@ -6722,4 +6725,62 @@ class ApiBridge(
             Logger.e("[$pluginId] httpPostJsonBlocking 失败 url=$url", it)
             ""
         }
+
+    // ===== 第十六批:聊天美化(气泡主题,core 委托 WeChatChatTheme) =====
+
+    /** 本插件的主题缓存根目录(插件目录内,按插件隔离)。 */
+    private fun chatThemeCacheRoot(): java.io.File =
+        java.io.File(pluginDir, "theme_cache")
+
+    /**
+     * prepareChatTheme(themeDir):加载主题包。[themeDir] 是相对
+     * 本插件目录的路径(经 pluginFile 越界校验)。首次加载解析
+     * 并把成品落盘缓存,之后同主题/同微信版本/同 density 直接
+     * 命中缓存。成功返 true。
+     */
+    fun prepareChatTheme(themeDir: String): Boolean {
+        val dir = pluginFile(themeDir) ?: return false
+        return WeChatChatTheme.prepare(dir, chatThemeCacheRoot())
+    }
+
+    /** 当前是否有已就绪的聊天主题。 */
+    fun isChatThemeReady(): Boolean = WeChatChatTheme.isReady()
+
+    /** 当前主题名(theme.prop 的 name,未就绪返空串)。 */
+    fun getChatThemeName(): String = WeChatChatTheme.themeName()
+
+    /** 最近一次 prepareChatTheme 是否命中了磁盘缓存(诊断用)。 */
+    fun getChatThemeCacheHit(): Boolean = WeChatChatTheme.lastPrepareCacheHit
+
+    /** 清掉本插件的主题磁盘缓存并卸下当前主题。 */
+    fun clearChatThemeCache(): Boolean =
+        WeChatChatTheme.clearCache(chatThemeCacheRoot())
+
+    /** 在条目 View 里定位气泡背景 View(找不到返 null)。 */
+    fun findChatBubbleView(itemView: Any?, bean: Any?): android.view.View? =
+        WeChatChatTheme.findBubbleView(itemView, bean as? MsgInfoBean)
+
+    /** 在条目 View 里定位气泡文字 TextView(找不到返 null)。 */
+    fun findChatBubbleTextView(itemView: Any?, bean: Any?): android.view.View? =
+        WeChatChatTheme.findBubbleTextView(itemView, bean as? MsgInfoBean)
+
+    /** 条目左右:"self" 自己 / "peer" 对方 / "" 解不出。 */
+    fun getChatItemSide(bean: Any?): String =
+        WeChatChatTheme.sideOf(bean as? MsgInfoBean)
+
+    /** 条目类型:text/image/voice/video/emoji/other/""。 */
+    fun getChatItemKind(bean: Any?): String =
+        WeChatChatTheme.kindOf(bean as? MsgInfoBean)
+
+    /** 给一条消息上气泡主题(九宫格背景 + 字色 + 内边距)。 */
+    fun applyChatBubbleTheme(itemView: Any?, bean: Any?): Boolean =
+        WeChatChatTheme.applyBubble(itemView, bean as? MsgInfoBean)
+
+    /** 从条目 View 上溯到聊天列表,把主题背景图设上去。 */
+    fun applyChatBackgroundTheme(itemView: Any?): Boolean =
+        WeChatChatTheme.applyBackground(itemView)
+
+    /** 当前主题某侧的字色(0 = 主题没配,保持原色)。 */
+    fun getChatThemeTextColor(isSelf: Boolean): Int =
+        WeChatChatTheme.textColorOf(isSelf)
 }
